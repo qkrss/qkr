@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DOT | Nathan Puls</title>
+<link rel="preload" href="/assets/fonts/manrope-latin-v23.woff2" as="font" type="font/woff2" crossorigin="">
+<link rel="icon" href="/favicon.png">
+<style>
+@font-face{font-family:"Manrope";src:url("/assets/fonts/manrope-latin-v23.woff2") format("woff2");font-style:normal;font-weight:400 800;font-display:block;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light;font:16px/1.55 Manrope,system-ui,sans-serif;color:#18181b;background:#fff}
+*{box-sizing:border-box}
+main{max-width:44rem;margin:clamp(2rem,10vw,6rem) auto;padding:0 1.25rem}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+h1{margin:0;font-size:2rem;letter-spacing:-.04em}
+button{border:1px solid #d4d4d8;background:#fafafa;color:inherit;border-radius:999px;padding:.5rem .9rem;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+button:hover{background:#f1f1f3}
+button:focus-visible{outline:2px solid #1458ad;outline-offset:3px}
+#entries{display:grid;gap:1.5rem;margin:1.5rem 0}
+#entries:has(.entry)+#empty{display:none}
+.entry{border-top:1px solid #e4e4e7;padding-top:1.1rem;min-width:0}
+.entry h2{margin:0;font-size:1.125rem;line-height:1.35}
+.entry video,.entry iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:.6rem;margin-top:.65rem;background:#18181b}
+.entry a{color:#1458ad;overflow-wrap:anywhere}
+.entry [data-copy-text]{white-space:pre-wrap;overflow-wrap:anywhere}
+.entry p{margin:.6rem 0 0}
+#empty,#status{color:#62626a}
+#status{min-height:1.6em}
+#manual{width:100%;min-height:6rem;font:inherit}
+</style>
+</head>
+<body>
+<main>
+<header><h1>index</h1><button id="copy" type="button">Copy all</button></header>
+<section id="entries" aria-label="Stream">
+<!-- Add new entries above the older ones. Each entry wraps a single data-copy-text element. -->
+<article class="entry" id="artificial-trailer">
+<header><h2>Artificial (2027) · Official trailer</h2><button type="button" data-copy-entry="" aria-label="Copy Artificial trailer link">Copy</button></header>
+<iframe src="https://www.youtube-nocookie.com/embed/SO4t-jxcMlQ" title="Artificial (2027) official trailer" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen=""></iframe>
+<p><a href="https://youtu.be/SO4t-jxcMlQ" data-copy-text="">https://youtu.be/SO4t-jxcMlQ</a></p>
+</article>
+</section>
+<p id="empty">Nothing here yet.</p>
+<p id="status" role="status"></p>
+<textarea id="manual" aria-label="Text to copy" readonly="" hidden=""></textarea>
+</main>
+<script>
+const entries=document.querySelector('#entries');
+const status=document.querySelector('#status');
+const manual=document.querySelector('#manual');
+const copyValue=entry=>entry.querySelector('[data-copy-text]')?.textContent??'';
+async function copyValueToClipboard(value,button){
+  manual.hidden=true;
+  if(!value.trim()){status.textContent='Nothing to copy yet.';return;}
+  try{
+    await navigator.clipboard.writeText(value);
+    status.textContent='Copied.';
+    if(button.hasAttribute('data-copy-entry')){
+      clearTimeout(button.copyFeedback);
+      button.textContent='Copied';
+      button.copyFeedback=setTimeout(()=>{button.textContent='Copy';},1400);
+    }
+  }catch{
+    manual.value=value;
+    manual.hidden=false;
+    manual.focus();
+    manual.select();
+    status.textContent='Text selected. Use your device’s Copy command.';
+  }
+}
+document.querySelector('#copy').addEventListener('click',event=>{
+  const value=Array.from(entries.querySelectorAll('.entry'),copyValue).filter(v=>v.trim()).join('\n\n');
+  void copyValueToClipboard(value,event.currentTarget);
+});
+entries.addEventListener('click',event=>{
+  const button=event.target.closest('[data-copy-entry]');
+  if(button)void copyValueToClipboard(copyValue(button.closest('.entry')),button);
+});
+</script>
+
+
+</body></html>
